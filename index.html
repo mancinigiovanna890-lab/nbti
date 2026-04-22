@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBTI — MBTI测性格，NBTI测病情</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --c1: #FF6B6B;
+            --c2: #FFD93D;
+            --c3: #6BCB77;
+            --c4: #4D96FF;
+            --c5: #C77DFF;
+            --bg: #FAFAF8;
+            --ink: #1A1A2E;
+            --card: #FFFFFF;
+            --muted: #888;
+            --border: rgba(0,0,0,.08);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--ink);
+            overflow-x: hidden;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 24px 16px;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .page.active {
+            display: flex;
+            animation: fadeUp .55s cubic-bezier(.22,1,.36,1);
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(24px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ══ 封面 ══ */
+        .cover { width: 100%; max-width: 440px; }
+        .cover-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 48px 36px 44px;
+            text-align: center;
+            box-shadow: 0 2px 0 var(--border), 0 16px 48px rgba(0,0,0,.07);
+            position: relative;
+            overflow: hidden;
+        }
+        .cover-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c5));
+        }
+        .cover-pill {
+            display: inline-block;
+            background: #FFF5F5;
+            color: var(--c1);
+            border: 1.5px solid #FFCCC8;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            padding: 5px 16px;
+            border-radius: 999px;
+            margin-bottom: 28px;
+            text-transform: uppercase;
+        }
+        .cover-title {
+            font-size: clamp(60px, 18vw, 96px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -4px;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, var(--c1) 0%, var(--c5) 60%, var(--c4) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .cover-slogan {
+            font-size: clamp(15px, 4vw, 20px);
+            font-weight: 900;
+            line-height: 1.7;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+        .cover-slogan .hl { color: var(--c1); }
+        .cover-meta {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 36px;
+            line-height: 1.8;
+        }
+        .cover-btn {
+            display: inline-block;
+            background: var(--ink);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            padding: 16px 48px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: 0 4px 0 rgba(0,0,0,.18);
+        }
+        .cover-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 rgba(0,0,0,.16), 0 16px 32px rgba(0,0,0,.1); }
+        .cover-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+        .cover-fine {
+            margin-top: 20px;
+            font-size: 11px;
+            color: rgba(0,0,0,.28);
+            letter-spacing: 1px;
+        }
+
+        /* ══ 测题页 ══ */
+        .test-wrap { width: 100%; max-width: 560px; }
+
+        .prog-wrap { margin-bottom: 20px; }
+        .prog-track {
+            height: 6px;
+            background: rgba(0,0,0,.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .prog-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--c1), var(--c4));
+            transition: width .4s cubic-bezier(.22,1,.36,1);
+        }
+        .prog-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 1px;
+        }
+        .prog-info span:last-child { color: var(--c1); }
+
+        .qcard {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 32px 26px;
+            box-shadow: 0 2px 0 var(--border), 0 12px 36px rgba(0,0,0,.06);
+            position: relative;
+            overflow: hidden;
+        }
+        .qcard::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--c4), var(--c5));
+        }
+        .qnum {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #F0F4FF;
+            color: var(--c4);
+            border: 1.5px solid rgba(77,150,255,.2);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+        }
+        .qtxt {
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.7;
+            color: var(--ink);
+            margin-bottom: 24px;
+        }
+        .opts { display: grid; gap: 9px; }
+        .obtn {
+            background: #FAFAFA;
+            border: 1.5px solid rgba(0,0,0,.08);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all .2s;
+            line-height: 1.55;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .obtn:hover {
+            background: #F0F4FF;
+            border-color: var(--c4);
+            color: var(--ink);
+            transform: translateX(4px);
+        }
+        /* 彩色字母徽章 */
+        .oletter {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 13px;
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: #fff;
+        }
+        .oletter.lA { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
+        .oletter.lB { background: linear-gradient(135deg, #4D96FF, #7B61FF); }
+        .oletter.lC { background: linear-gradient(135deg, #6BCB77, #00C9A7); }
+
+        /* ══ 结果页 ══ */
+        .result-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            border-radius: 24px;
+            padding: 40px 28px 36px;
+            text-align: center;
+            box-shadow: 0 2px 0 var(--border), 0 20px 60px rgba(0,0,0,.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c5));
+        }
+        @keyframes rPop {
+            from { opacity:0; transform:scale(.9) translateY(20px); }
+            to   { opacity:1; transform:scale(1) translateY(0); }
+        }
+
+        /* 人格图片/大表情区域 */
+        .rc-img {
+            font-size: 72px;
+            line-height: 1;
+            margin: 10px 0 16px;
+            display: block;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,.12));
+            animation: bop 2.2s ease-in-out infinite;
+        }
+        @keyframes bop {
+            0%,100% { transform: translateY(0) rotate(-2deg); }
+            50%      { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        .rc-code {
+            font-size: clamp(44px,12vw,68px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            line-height: 1;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--c1), var(--c5));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .rc-name {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .rc-slogan {
+            font-size: 13px;
+            color: var(--muted);
+            font-style: italic;
+            font-weight: 700;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* 语录卡 */
+        .quote-box {
+            background: #FFFBF0;
+            border-left: 3px solid var(--c2);
+            border-radius: 0 12px 12px 0;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .quote-label {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #C8A000;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+        .quote-txt {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #555;
+            font-style: italic;
+        }
+
+        .rdesc {
+            text-align: left;
+            font-size: 13.5px;
+            line-height: 1.9;
+            color: #555;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .rdesc strong { color: var(--c1); font-weight: 900; }
+
+        .dims { display: grid; gap: 10px; margin-bottom: 20px; }
+        .dim-row {
+            background: #F7F7F7;
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+        .dim-hdr {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+        .dim-l { color: var(--c4); }
+        .dim-r { color: var(--c1); }
+        .dim-bar {
+            height: 6px;
+            background: rgba(0,0,0,.07);
+            border-radius: 99px;
+            overflow: hidden;
+            position: relative;
+        }
+        .dim-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--c4), var(--c5), var(--c1));
+            transition: width 1.2s cubic-bezier(.22,1,.36,1);
+        }
+        .dim-mid {
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            width: 2px;
+            height: 8px;
+            background: rgba(0,0,0,.15);
+            transform: translateX(-50%);
+            border-radius: 1px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+        .tag {
+            background: #F0F4FF;
+            color: var(--c4);
+            border: 1px solid rgba(77,150,255,.2);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .group-box {
+            background: #FFFBF0;
+            border: 1px solid rgba(200,160,0,.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .group-lbl { font-size: 10px; font-weight: 900; letter-spacing: 2px; color: #C8A000; }
+        .group-nm  { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 4px; }
+
+        .match-box {
+            border-top: 1px dashed rgba(0,0,0,.1);
+            padding-top: 16px;
+            text-align: left;
+        }
+        .match-ttl { font-size: 11px; font-weight: 900; color: var(--c5); margin-bottom: 8px; letter-spacing: 1px; }
+        .match-tags { display: flex; gap: 7px; flex-wrap: wrap; }
+        .mtag {
+            background: #F9F0FF;
+            border: 1px solid rgba(199,125,255,.25);
+            color: var(--c5);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+        .btn-go {
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            font-size: 14px;
+            font-weight: 900;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all .2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,.2);
+        }
+        .btn-go:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0,0,0,.15), 0 12px 24px rgba(0,0,0,.08); }
+        .btn-alt {
+            background: #fff;
+            color: var(--ink);
+            border: 1.5px solid rgba(0,0,0,.12);
+            padding: 13px 28px;
+            font-size: 14px;
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-alt:hover { background: #F5F5F5; transform: translateY(-1px); }
+
+        /* 加载遮罩 */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(250,250,248,.95);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 200;
+        }
+        .overlay.on { display: flex; }
+        .spin-ring {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0,0,0,.08);
+            border-top-color: var(--c1);
+            border-right-color: var(--c4);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .ol-msg { color: var(--ink); font-size: 17px; font-weight: 900; margin-top: 20px; }
+        .ol-sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+        @media(max-width:480px){
+            .cover-card { padding: 40px 22px 36px; }
+            .qcard { padding: 26px 18px; }
+            .qtxt { font-size: 15px; }
+            .result-card { padding: 34px 18px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 加载遮罩 -->
+<div class="overlay" id="ovl">
+    <div class="spin-ring"></div>
+    <div class="ol-msg" id="olMsg">🧠 正在分析你的精神状态...</div>
+    <div class="ol-sub">请勿关闭 · 你的发疯报告正在生成</div>
+</div>
+
+<!-- ===== 封面 ===== -->
+<div class="page active" id="pWelcome">
+    <div class="cover">
+        <div class="cover-card">
+            <div class="cover-pill">⚡ NBTI 2026 · 心理自救指南</div>
+            <div class="cover-title">NBTI</div>
+            <div class="cover-slogan">
+                MBTI 测性格<br>
+                <span class="hl">NBTI 测病情</span>
+            </div>
+            <div class="cover-meta">
+                30道奇葩题 · 2分钟 · 精准确诊你的精神病灶<br>
+                24种病型 · 找到你的病友组织
+            </div>
+            <button class="cover-btn" id="startBtn">开始诊断 →</button>
+            <div class="cover-fine">— 纯属娱乐 请勿对号入座（但你会的）—</div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 测题 ===== -->
+<div class="page" id="pTest">
+    <div class="test-wrap">
+        <div class="prog-wrap">
+            <div class="prog-track">
+                <div class="prog-fill" id="pf" style="width:0%"></div>
+            </div>
+            <div class="prog-info">
+                <span>DIAGNOSING</span>
+                <span id="pl">0 / 30</span>
+            </div>
+        </div>
+        <div class="qcard" id="qc"></div>
+    </div>
+</div>
+
+<!-- ===== 结果 ===== -->
+<div class="page" id="pResult">
+    <div class="result-card" id="rp"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// 30道题目（每题3选项）
+// ══════════════════════════════════════════════════════
+const QS = [
+// ─── E 情绪 (1-5) ───
+{d:'E', q:'室友把你最后一包泡面吃了，但还留了一个空碗提醒你「你没泡面了」。你的反应是？',
+ o:[
+  {t:'立刻夺门而出去超市再买三包，但路上哭了。不是因为泡面，是因为这个世界已经不值得信任了', s:3},
+  {t:'截图发群里配文「请问我该怎么办」然后等大家安慰你，看着爱心❤️慢慢飘出来才感觉好一点', s:1},
+  {t:'无事发生。空碗留在那里，室友也留在那里，而你选择了闭眼假装什么都没发生', s:-3},
+ ]},
+{d:'E', q:'你暗恋的人发了一条动态：「和最好的人吃了最好的饭🥰」，配图里没有你。你？',
+ o:[
+  {t:'当场在被窝里默默发疯。打开备忘录写了三千字的内心戏，最后全选删除，什么都没发生', s:3},
+  {t:'点了个赞，嘴角微微向上扯了一下，然后继续盯着屏幕发呆，不知道在等什么', s:1},
+  {t:'哦，挺好的。把手机扣过去继续看之前的剧，你已经修炼到不动如山了（好吧其实是麻了）', s:-3},
+ ]},
+{d:'E', q:'连续三天忙得忘记吃饭，终于空下来了，你的身体反应是？',
+ o:[
+  {t:'直接大哭！不是因为饿，是忽然意识到自己一直在透支，感觉好可怜，哭完继续干饭', s:3},
+  {t:'肚子开始咕咕叫，打开外卖app挑了半小时什么都不想吃，最后点了一份随便的东西', s:1},
+  {t:'身体？那个东西现在不重要。大脑已经和肉体解绑，你感觉自己是个飘着的意识体', s:-3},
+ ]},
+{d:'E', q:'朋友突然问你「你还好吗」，你的内心戏是？',
+ o:[
+  {t:'眼眶瞬间红了。平时装没事，一被人关心直接破防，说了句「还好」然后假装淡定', s:3},
+  {t:'「还好啊」——说出口的只有这三个字，但嘴巴已经有点在抖了，迅速转移话题', s:1},
+  {t:'「嗯，没事」。不是在压抑，是真的没有感觉了，就像问一块石头它还好吗', s:-3},
+ ]},
+{d:'E', q:'你失眠的时候，脑子里在复盘什么？',
+ o:[
+  {t:'五年前在全班面前说错话的那个瞬间。明明那么久了，还是会突然想起来，羞耻感比当时还强', s:3},
+  {t:'明天的会议、还没回的消息、下个月的房租——一堆事压过来，翻来覆去睡不着', s:1},
+  {t:'什么也没有。就是睡不着。大脑放空，眼睛睁着，人悬在那里，介于活着和离世之间', s:-3},
+ ]},
+
+// ─── S 社交 (6-10) ───
+{d:'S', q:'群里有人@全体成员说「周六谁来爬山」，你最诚实的反应？',
+ o:[
+  {t:'我！！！我去！！！！立刻回复，手速比大脑快，爬完了再说累不累，先占个位！', s:3},
+  {t:'犹豫了一下，发了个「看情况」，然后在心里决定等天气预报再说——其实最后大概不会去', s:1},
+  {t:'静音关掉。我和「户外活动」之间隔着一道墙，上面写着「我不去」', s:-3},
+ ]},
+{d:'S', q:'你在一个陌生人满屋子的派对里，最真实的处境是？',
+ o:[
+  {t:'我在认识所有人！！拿着杯子穿梭人群，跟每个陌生人搭话，结束前已经加了六个新朋友', s:3},
+  {t:'找了个角落站着，跟熟人讲话，偶尔尬笑一下，脸上贴着「我很好」但手心出汗', s:1},
+  {t:'已经在心里演练了十七遍怎么提前离场，最后成功于「感谢邀请但我要先走了」中消失', s:-3},
+ ]},
+{d:'S', q:'你最喜欢哪种聊天方式？',
+ o:[
+  {t:'打电话！文字太慢！我要听到你的声音！最好视频！我要看到你的脸！', s:3},
+  {t:'发消息，有空回，不催，随缘，有话说就说没话说就各刷各的，挺好的', s:1},
+  {t:'能不联系就不联系。有事发文字，发完不一定秒回，不要打语音，谢谢', s:-3},
+ ]},
+{d:'S', q:'放长假的第三天，你是什么状态？',
+ o:[
+  {t:'闲不住！已经安排了六个局、三次聚餐、一个展览！假期不能浪费！要！充！实！', s:3},
+  {t:'上午躺着，下午可能出门转一圈，不一定。有一种"我在休假"的感觉但不想太努力', s:1},
+  {t:'第一天关上手机，第二天想来想去什么都没做，第三天感觉自己已经完全脱离人类社会了——很好，继续', s:-3},
+ ]},
+{d:'S', q:'有人在群里发了个你get不到笑点的梗，全群哈哈哈，只有你——',
+ o:[
+  {t:'快速百度或截图问身边人，搞懂之后强行哈哈了一声，晚到的笑声也是笑声', s:3},
+  {t:'发了个😂，不知道在笑什么，但大家都在笑，那就跟着吧，融入集体的假装', s:1},
+  {t:'「？」——只有你一个人没在笑。你就是那个永远跟不上流行梗的外星人本人', s:-3},
+ ]},
+
+// ─── W 工作 (11-14) ───
+{d:'W', q:'会议开了两小时还没到正题，你正在做什么？',
+ o:[
+  {t:'认真记录，偶尔发言，虽然有点长但这是工作，保持专注——好吧，只是在假装专注', s:3},
+  {t:'笔记本上已经不知不觉画满了小圈圈和奇怪的方块，大脑已经放弃同步了', s:1},
+  {t:'手机放在桌子下面，已经刷完了今日热搜、一个视频账号首页和一篇长文，会议还没开完', s:-3},
+ ]},
+{d:'W', q:'周五下午五点，老板说「今天把这个做一下，不急，今晚就行」。你？',
+ o:[
+  {t:'立刻开干，争取六点前搞完，虽然委屈，但完成任务的感觉让我稍微有点爽', s:3},
+  {t:'「收到」——两个字发出去之后，在心里已经把公司骂了个遍，开工，带着情绪干活', s:1},
+  {t:'看了一眼消息，放下手机，去卫生间待了十分钟，回来继续看消息，依然没有开始', s:-3},
+ ]},
+{d:'W', q:'领导让你做一个自我介绍PPT展示给全组，你最先想到的是？',
+ o:[
+  {t:'好！！我已经在脑子里设计封面了！字体、配色、排版、动画全部想好了！我最爱做PPT！', s:3},
+  {t:'打开模板选了半小时，随便填了一下内容，发出去之前改了三遍字体就算了', s:1},
+  {t:'为什么？为什么要做这个？我只想安静搬砖。展示自己是最恐怖的事，能不能替我做', s:-3},
+ ]},
+{d:'W', q:'工作中你最真实的状态是？',
+ o:[
+  {t:'斗志满满，事情越多越来劲，deadline给了我力量，我在压力下反而发光', s:3},
+  {t:'状态时好时坏，好的时候是人，坏的时候是尸体，平均下来是一个半死不活的打工人', s:1},
+  {t:'我的灵魂每天8:58离开公司，9:00肉体打卡，完全靠肌肉记忆上班，下班才重新变成人', s:-3},
+ ]},
+
+// ─── A 行动 (15-19) ───
+{d:'A', q:'你的手机备忘录里保存着什么？',
+ o:[
+  {t:'一份精细的待办清单，分「今天/本周/本月」三栏，完成的打勾，很有成就感', s:3},
+  {t:'「明天买牛奶」「周五交报告」「有空健身」——全是三个月前存的，一件没做', s:1},
+  {t:'「人为什么要活着」「如果我是一棵树就好了」「这个世界怎么了」——都是凌晨写的', s:-3},
+ ]},
+{d:'A', q:'「这周一定要早睡」你说这句话多少次了？',
+ o:[
+  {t:'偶尔说，说了基本做到，我的自律是真实的，不是表演给别人看的那种', s:3},
+  {t:'说了至少一百次，兑现率大概20%，但我每次说的时候都是真心的，真的', s:1},
+  {t:'我已经放弃说这句话了，因为凌晨三点是我真正清醒的时刻，早睡等于放弃自我', s:-3},
+ ]},
+{d:'A', q:'你有一件拖了半年的事，你的状态是？',
+ o:[
+  {t:'痛苦但是还没开始。每隔两天想起来就内疚一次，每次内疚完继续拖，已经形成闭环', s:3},
+  {t:'「下次一定」——这句话说了半年，成了一句可以解决一切问题的咒语，百试百灵', s:1},
+  {t:'什么事？哦那个啊。我已经把它从焦虑清单里移除了，眼不见为净，心情大好', s:-3},
+ ]},
+{d:'A', q:'遇到一道解不开的难题，你的第一反应？',
+ o:[
+  {t:'继续刚！谷歌/百度/知乎轮番上，问人问群问AI，死磕到底，不解决不睡觉', s:3},
+  {t:'试了三次，放着，睡一觉说不定会了——然后明天又试了三次，又放着', s:1},
+  {t:'这道题的存在本身就是一个错误。跳过。人生苦短，不是每道题都值得被解开', s:-3},
+ ]},
+{d:'A', q:'关于「改变自己」这件事，你的态度？',
+ o:[
+  {t:'现在就开始！立了个flag！新计划第一天！充满期待！（第八天就忘了但当时是认真的）', s:3},
+  {t:'想改，但改变好累，每次要改变之前先要休息一下，然后休息完还是没变', s:1},
+  {t:'我已经接受了自己就是这样，宇宙本来就是熵增的，我也是，我跟宇宙同步，很好', s:-3},
+ ]},
+
+// ─── R 现实 (20-24) ───
+{d:'R', q:'关于「买东西」这件事，你是？',
+ o:[
+  {t:'研究半个月比价，买了最性价比的那个，下单前还要再看一遍评价，绝不冲动消费', s:3},
+  {t:'看到喜欢的东西先加购物车，过两天忘了，系统提醒降价了，直接买，也没什么损失', s:1},
+  {t:'冲！先买再说！买了之后忘了退款截止日期，现在有四个没拆封的快递在角落默默等待', s:-3},
+ ]},
+{d:'R', q:'朋友问你「你对五年后有什么规划」，你诚实的答案是？',
+ o:[
+  {t:'我有！年目标季度分解月度KPI！我的Notion里有完整的五年计划，今年已经完成47%！', s:3},
+  {t:'大概有个方向，不确定，走一步看一步，能活到五年后就好', s:1},
+  {t:'五年后？我下周的事情我都不确定。活在当下（摆烂版）五年后再说五年后的事', s:-3},
+ ]},
+{d:'R', q:'遭遇一件倒霉事（比如手机摔碎了），你的处理方式？',
+ o:[
+  {t:'立刻分析损失、找最快维修方案、下单备用手机壳，十分钟内完成三步行动', s:3},
+  {t:'叹了口气，先发了条动态「生活捶我我捶地球」，获得点赞之后感觉好多了，再想怎么修', s:1},
+  {t:'放在那里，不修，继续用碎屏。每次划手指都是在提醒自己：这个世界原本就是破碎的', s:-3},
+ ]},
+{d:'R', q:'你的睡前最后一件事通常是？',
+ o:[
+  {t:'刷牙、喝水、检查明天的行程，十分半入睡，每天如此，日子过得很有秩序感', s:3},
+  {t:'刷手机刷到眼睛睁不开，然后放下，盯着天花板三分钟，然后又拿起手机', s:1},
+  {t:'凌晨两点，正在看2016年一个博主的第一条视频，怎么刷到这里来的，已经不重要了', s:-3},
+ ]},
+{d:'R', q:'当你的计划被意外打乱，你通常？',
+ o:[
+  {t:'迅速调整，重新排列优先级，启动Plan B，变化让我更清醒，行动力up', s:3},
+  {t:'有点烦，抱怨几句，然后接受，反正计划本来就没有变化快，随它吧', s:1},
+  {t:'太好了。计划赶不上变化就是老天爷让我休息的信号。开心地躺下了', s:-3},
+ ]},
+
+// ─── C 关系 (25-30) ───
+{d:'C', q:'你最近一次「为别人做了一件大事但对方没发现」是什么时候？',
+ o:[
+  {t:'经常！帮人解决问题不需要被感谢，看到事情做好了我就满足了，不需要回报', s:3},
+  {t:'偶尔，但我也会期待对方感谢，没被看见会有点小失落，正常人情绪', s:1},
+  {t:'不存在。我既不会为别人做大事，也没有精力发现别人为我做的事，两不相欠', s:-3},
+ ]},
+{d:'C', q:'有人跟你说「其实我喜欢你」，你的真实反应？',
+ o:[
+  {t:'真的吗？！！！脸红耳热，大脑宕机三秒，心脏在跳探戈，嘴上只说出了「哦」', s:3},
+  {t:'谢谢，但目前不想谈恋爱……虽然说完之后脑子里还是会悄悄回放这句话几百遍', s:1},
+  {t:'我感觉你说的是另一个人。我和喜欢之间隔了一堵墙，上面写着「你确定吗」', s:-3},
+ ]},
+{d:'C', q:'朋友在你面前大哭，你的第一反应是？',
+ o:[
+  {t:'递纸巾，拍背，说「哭吧哭吧」，什么都不说但陪着，这是我最擅长的事', s:3},
+  {t:'有点手足无措，说了几句「没事的」，但自己也不确定有没有帮上忙', s:1},
+  {t:'僵住了三秒，然后若无其事地换了个话题，我真的不知道怎么处理别人的情绪', s:-3},
+ ]},
+{d:'C', q:'被人误解了，你怎么处理？',
+ o:[
+  {t:'立刻解释！不能有误会！要说清楚！不然我会一直记挂着，睡不好觉那种', s:3},
+  {t:'解释一遍，对方还是不信，就算了，我能做的做了，剩下的随缘', s:1},
+  {t:'懒得解释。要解释我就输了。你爱怎么理解怎么理解，我继续过我的日子', s:-3},
+ ]},
+{d:'C', q:'你觉得自己最大的问题是什么？（诚实版）',
+ o:[
+  {t:'太在意别人的感受了，不断替别人考虑，最后把自己活成了一个没有边界的空气人', s:3},
+  {t:'拖延、爱内耗、有时候很懒、偶尔会逃避——就是一个普普通通有很多毛病的人', s:1},
+  {t:'没有问题，只有不合时宜的清醒。我看透了很多事，但发现看透了反而更难过', s:-3},
+ ]},
+{d:'C', q:'如果能给现在的自己留一条便签，你会写什么？',
+ o:[
+  {t:'「加油！你是最棒的！今天也要元气满满！」——因为鼓励自己是我每天的必修课', s:3},
+  {t:'「差不多就行了，别太累」——要说什么说了也改变不了什么，不如善意提醒一下', s:1},
+  {t:'「你能不能安静一会儿」——写给自己脑子里那个永远在运转的小人，让它停一下', s:-3},
+ ]},
+];
+
+// ══════════════════════════════════════════════════════
+// 24种人格数据库 — 搞笑图片/大表情版
+// ══════════════════════════════════════════════════════
+const DB = {
+BROK:{
+ c:'BROK', n:'破防人',
+ img:'😭🫧💔',
+ slg:'人前钢铁侠，私下哭到缺氧',
+ qt:'今天又哭了。原因是看到一只流浪猫、一首老歌、一条陌生人发的「你还好吗」，以及超市特价鸡蛋的价格。',
+ desc:'你不是脆弱，你是<strong>勇敢得太久了</strong>。白天那个永远说「没问题」的人，到了深夜才允许自己碎成一片。每一滴憋回去的眼泪都在说：「我也需要被抱一下。」<br><br>但你知道吗，<strong>会哭说明你还活着</strong>。下次难过的时候先哭五分钟，然后洗把脸，你还是那个最拼的人。',
+ g:'💔 情绪崩溃组', tg:['泪腺发达','外刚内柔','深夜脆弱','共情MAX','需要被看见'],
+ match:['FML 🌊','COPE 🏆']
+},
+ALIEN:{
+ c:'ALIEN', n:'外星人',
+ img:'👽🛸🌐',
+ slg:'活在自己次元，地球信号接收不良',
+ qt:'为什么你们喜欢排队？为什么必须发自拍？这些仪式对我来说是一个深刻的哲学问题，你们却都觉得理所当然。',
+ desc:'当全场笑翻时你在分析笑点逻辑，当大家追梗时你还在研究上一个梗的语义结构。你不是不合群，你只是<strong>运行着另一套操作系统</strong>。<br><br>你的脑回路是这星球的稀缺资源。<strong>总有一天你会发现，和你同频的人一直在等你上线。</strong>',
+ g:'🛸 孤僻组', tg:['思维跳频','不懂流行梗','观察者模式','脑回路清奇','另辟蹊径'],
+ match:['VOID 🕳️','JOMO 🌿']
+},
+CHOS:{
+ c:'CHOS', n:'混沌人',
+ img:'🌀🎲🌪️',
+ slg:'心情随机数，计划是笑话，薛定谔状态本体',
+ qt:'早八立志改变世界，午十二怀疑人生，晚六原谅一切，明日继续循环。这不叫摆烂，这叫量子态生存。',
+ desc:'你的CPU运行着一套<strong>只有你自己能看懂的混沌算法</strong>。早上是卷王，中午是哲学家，晚上是躺尸人。这种不可预测性让周围的人又爱又怕。<br><br>但说真的，<strong>能在混乱中自洽的你，其实是一种高级能力。</strong>',
+ g:'🎭 戏精组', tg:['情绪随机','不可预测','自洽达人','薛定谔本人','善变'],
+ match:['LYIN 🛌','FICT 📖']
+},
+BIPR:{
+ c:'BIPR', n:'双面人',
+ img:'🎭😇😈',
+ slg:'白天职场老好人，夜间网络喷子王',
+ qt:'下班后换号登录。白天「好的收到～」变成了「就这？？？」。爽翻了，感觉灵魂重新充了电。',
+ desc:'你拥有两套完整的皮肤。白天温和体面专业，夜里卸下面具毒舌值爆表。这不是虚伪，这是<strong>在复杂世界里进化出的生存技能</strong>。<br><br>你心里还住着一个不愿妥协的自己，<strong>偶尔让它出来晒晒太阳。</strong>',
+ g:'📊 职场组', tg:['双面切换','隐忍高手','私下毒舌','反差萌','生存智慧'],
+ match:['KPI 📊','SMH 🙄']
+},
+VOID:{
+ c:'VOID', n:'虚空行者',
+ img:'🕳️🌑🫥',
+ slg:'社交距离∞，已读不回是我的修行',
+ qt:'理想周末：手机静音 · 窗帘拉满 · WiFi可选 · 人类勿扰 · 有急事请托梦。',
+ desc:'微信置顶是文件传输助手，群聊全部免打扰，朋友圈停在三年前。你已经把「独处」修炼到了化境。<br><br>这不是社恐，这是<strong>被严重低估的超能力</strong>。你省下所有用来社交的能量，构建了一个丰盈的内心宇宙。<strong>你的存在本身就很完整。</strong>',
+ g:'🛸 孤僻组', tg:['社交绝缘体','享受孤独','边界感极强','数字极简','精神富足'],
+ match:['ALIEN 👽','JOMO 🌿']
+},
+FICT:{
+ c:'FICT', n:'小说家',
+ img:'📖🎬🧠',
+ slg:'脑内剧场365天全年无休，现实一句话说不出口',
+ qt:'暗恋三年。在脑海里我们已经结婚生子白头偕老了。现实中？微信都没加。感情很稳固的。',
+ desc:'你的大脑是一家永不歇业的影视制作公司，暗恋对象路过身边，你已经在脑内过了一辈子。<br><br><strong>这恰恰说明你的想象力是最大的天赋。</strong>试着把脑子里的故事写下来，你可能会惊艳所有人，包括你自己。',
+ g:'🎭 戏精组', tg:['脑内剧场','想象丰富','现实社恐','内心戏影帝','细节狂魔'],
+ match:['CHOS 🌀','IMOK 🎭']
+},
+RICH:{
+ c:'RICH', n:'隐形富豪',
+ img:'💰🫙📉',
+ slg:'朋友圈亿万富翁，支付宝余额两位数',
+ qt:'我的财富主要分布在：支付宝¥15.8 / 微信零钱¥3 / 花呗额度¥8888。综合资产为负，但气场拿捏住了。',
+ desc:'你的消费哲学是一门行为艺术。月薪五千活出了五万的效果，全靠花呗和白条撑起精致人设。你深知：<strong>面子是租来的，自信是自己给的。</strong><br><br>从今天开始存一点点吧，未来的你会感谢你的。',
+ g:'🎭 装/阴阳组', tg:['面子工程','精致穷','乐观天花板','花呗战士','朋友圈富翁'],
+ match:['SALT 🧂','SIMS 🎮']
+},
+SIMS:{
+ c:'SIMS', n:'模拟市民',
+ img:'🎮🖱️🐞',
+ slg:'点了「努力工作」，角色自动跑去「玩手机」',
+ qt:'我的人生就像《模拟人生》。明明点了「运动」，结果角色自动跑去「躺着」。这游戏有bug，但bug是我。',
+ desc:'你喜欢安排一切、计划一切、掌控一切，但命运总爱跟你开玩笑。<br><br>你的控制欲来自对完美的追求，<strong>学会接受意外吧，有时候最美的风景出现在偏离路线的地方。</strong>',
+ g:'🎭 装/阴阳组', tg:['控制欲强','计划狂魔','执行脱节','意外体质','人生玩家'],
+ match:['RICH 💰','KPI 📊']
+},
+IMOK:{
+ c:'IMOK', n:'伪装者',
+ img:'🎭🫥😶‍🌫️',
+ slg:'「我没事」三字，心碎成二维码级别',
+ qt:'「我没事。」翻译：我裂开了，但告诉你了你也帮不上忙，所以我选择自己消化，大概率消化失败。',
+ desc:'你是情绪管理领域的顶尖玩家。「我没事」「还好」「没什么」是标准回复，只有你知道三个字后面藏着多少海啸。<br><br><strong>真正的坚强不是什么都自己扛，而是知道什么时候该开口。</strong>试着说一句「我今天不太okay」吧。',
+ g:'🎭 戏精组', tg:['伪装大师','口是心非','不想添堵','隐忍','内心崩塌中'],
+ match:['BROK 😭','COPE 🏆']
+},
+CAFF:{
+ c:'CAFF', n:'续命人',
+ img:'☕🫀💊',
+ slg:'血液里流淌冰美式，不喝变行尸走肉',
+ qt:'给我一杯冰美式，我可以撬动地球。不，我只是能把眼睛睁开的程度。但这也够了，对吧。',
+ desc:'你和咖啡因之间存在某种科学界尚未命名的共生关系。早晨第一杯是开机键，第二杯是续航包，第三杯是防止当场猝死。<br><br>但真正让你运转的是<strong>对生活的热情和责任感。</strong>偶尔也来杯热水吧。',
+ g:'☕ 生活组', tg:['咖啡因依赖','早起困难户','夜猫子','续命专家','能量管理待优化'],
+ match:['ZOMB 🧟','SHOT 🥃']
+},
+SALT:{
+ c:'SALT', n:'阴阳师',
+ img:'🧂😏🗡️',
+ slg:'满嘴反讽，「就这？」是我的母语',
+ qt:'你的方案很有创意，下次别做了。以上是我每天在心里说的话。（微笑.jpg）（绝不说出口）',
+ desc:'你的语言天赋全部点在了「阴阳怪气」技能树上。「你PPT做得真好呢～」从你嘴里说出来，杀伤力堪比核武器。<br><br>你的毒舌底下藏着一颗极其敏锐的心，<strong>你看得太清楚了，所以才会这么失望。</strong>把这份锐利用在创作上吧。',
+ g:'💬 社交奇葩组', tg:['阴阳怪气','反讽天才','毒舌','高智商攻击','表面客气'],
+ match:['TBH ⚾','SMH 🙄']
+},
+RICE:{
+ c:'RICE', n:'干饭魂',
+ img:'🍚🔥🍜',
+ slg:'没有什么是一顿火锅解决不了的，如果有就两顿',
+ qt:'心情不好？火锅。心情很好？庆祝吃火锅。不知道吃什么？还是火锅。火锅是我的心理咨询师，且不收费。',
+ desc:'在你的人生观里，食物仅次于氧气。失恋了吃顿好的，升职了庆祝，被裁员了先吃饱才有力气找工作。<br><br>你不是简单的吃货，你是<strong>把吃饭上升为哲学的生活艺术家。</strong>继续热爱食物吧，它从未辜负过你。',
+ g:'☕ 生活组', tg:['干饭第一','美食雷达','碳水治愈','火锅信徒','人生哲学家'],
+ match:['LYIN 🛌','SHOT 🥃']
+},
+LYIN:{
+ c:'LYIN', n:'躺着赢',
+ img:'🛌💤🥱',
+ slg:'思想巨人行动侏儒，「下次一定」终身会员',
+ qt:'我每天都在想「明天开始努力」，然后明天变成今天，今天又变成「等明天」。这个循环我玩了三年，很稳定。',
+ desc:'你的大脑是从未正式开业的创业公司——想法绝妙、计划完美、愿景宏大，全部停在PPT阶段。<br><br>很多伟大想法最初也只是一个躺着的念头。<strong>挑一件最想做的小事，今天迈出一步——哪怕半步，也比一千个「明天」强。</strong>',
+ g:'☕ 生活组', tg:['思想巨人','明日复明日','梦想家','舒适区钉子户','潜力无限'],
+ match:['RICE 🍚','CHOS 🌀']
+},
+ZOMB:{
+ c:'ZOMB', n:'僵尸人',
+ img:'🧟🪫👁️',
+ slg:'肌肉记忆生存，大脑长期离线',
+ qt:'早高峰地铁上的我是一具会走路的尸体。灵魂还在床上，肉体已经被挤进车厢。别跟我说话，我目前只能发出单音节。',
+ desc:'你进入了低功耗节能模式。上班靠惯性，走路靠导航，说话靠自动回复。你的灵魂申请了长假，肉体在社会机械运转。<br><br>这不叫麻木，这叫<strong>在过度消耗的世界里保护自己。</strong>如果有一天想重启——你从没真的坏掉，只是需要充电。',
+ g:'📊 职场组', tg:['长期宕机','肌肉记忆','灵魂出窍','低功耗模式','需要重启'],
+ match:['CAFF ☕','KPI 📊']
+},
+SHOT:{
+ c:'SHOT', n:'一口闷',
+ img:'🥃🎉🃏',
+ slg:'极致享乐主义，拒绝一切形式的扫兴',
+ qt:'人生苦短，先干了这杯。明天的事明天说——如果还有明天的话。（干了）（眼神空洞地放下杯子）',
+ desc:'你的人生信条：<strong>今朝有酒，今朝醉。</strong>你的洒脱让人羡慕。<br><br>但偶尔也为明天存一点底气吧。<strong>最自由的人不是什么都不管的人，而是有能力选择的人。</strong>今天的快乐很重要，明天的你也值得被照顾。',
+ g:'☕ 生活组', tg:['及时行乐','享乐主义','派对核心','拒绝焦虑','活在当下'],
+ match:['RICE 🍚','CAFF ☕']
+},
+KPI:{
+ c:'KPI', n:'KPI受害者',
+ img:'📊💀🖨️',
+ slg:'周报是遗书，OKR是刑具，Excel是墓志铭',
+ qt:'我的KPI比我的血压还高。老板说「再努努力」，我说「再努我就没了」。他笑了。我没笑。我永远没笑。',
+ desc:'你的人生被各种指标量化了。你的周报比毕业论文还认真，PPT动画比奥斯卡还精细。<br><br>但你是一个<strong>极其靠谱的人。</strong>只是别忘了——在成为优秀工具人之前，<strong>先做一个快乐的人类。</strong>',
+ g:'📊 职场组', tg:['指标驱动','周报恐惧症','PPT熟练工','内卷受害者','靠谱但疲惫'],
+ match:['SIMS 🎮','BIPR 🎭']
+},
+SUS:{
+ c:'SUS', n:'疑心病',
+ img:'🔍🫀📡',
+ slg:'一个「嗯」能分析出三种含义，且全是负面的',
+ qt:'「嗯」是什么意思？只有一个字？是我说错了什么吗？被讨厌了？（凌晨三点，仍在分析）',
+ desc:'你的大脑是全天候运行的监控中心+福尔摩斯事务所。同事一个眼神、朋友的延迟回复，全被你放大三百倍分析。<br><br>你的敏感来自<strong>对他人的在意和对关系的珍视。</strong>试着相信一下吧——大多数人没那么复杂，他们只是忙而已。',
+ g:'💬 社交奇葩组', tg:['过度解读','细节放大镜','侦探体质','敏感多疑','其实很在意'],
+ match:['SMH 🙄','SIMP 🐶']
+},
+SIMP:{
+ c:'SIMP', n:'舔狗菩萨',
+ img:'🐶💘🫠',
+ slg:'对方回个表情包能开心三天，说滚觉得是撒娇',
+ qt:'我舔的不是一个人，是爱情幻觉本身。TA说「滚」的时候我觉得这是撒娇。我知道我有病，但病得很甜。',
+ desc:'在感情中你有无限量的包容力和付出欲。你不是傻，你只是<strong>爱得很纯粹。</strong>这种真诚在当今社会越来越稀缺。<br><br>但请记住：<strong>最好的爱情是双向奔赴。</strong>你的好值得被同样珍惜你的人接住。先好好爱自己。',
+ g:'💬 社交奇葩组', tg:['恋爱脑','无条件付出','容易满足','自我感动','真心人'],
+ match:['SUS 🔍','TBH ⚾']
+},
+FML:{
+ c:'FML', n:'水逆代言人',
+ img:'🌊🪣🌧️',
+ slg:'喝凉水塞牙，走路崴脚，倒霉磁场本人',
+ qt:'老天爷你是不是在我身上装了倒霉传感器？？？我动一下你就触发？？？累了，毁灭吧，累了。',
+ desc:'喝凉水塞牙、出门踩水坑、抽奖永远陪跑、WiFi信号最差的总是你的位置……<br><br>但你也是<strong>最有韧性的人。</strong>经历了这么多倒霉事你还站在这里。<strong>运气守恒定律告诉我们：你积攒的好运正在疯狂赶来了。</strong>',
+ g:'💔 情绪崩溃组', tg:['水逆体质','倒霉magnet','黑色幽默','韧性超强','苦中作乐'],
+ match:['BROK 😭','SMH 🙄']
+},
+SMH:{
+ c:'SMH', n:'无语菩萨',
+ img:'🙄😤🗿',
+ slg:'每天翻白眼800次，对人类感到深深绝望',
+ qt:'人类的愚蠢没有下限。（长叹）（缓慢翻白眼）（闭眼三秒）我为什么要来到这个世界。',
+ desc:'你的面部表情最常用的是翻白眼+摇头。同事的迷惑行为、热搜降智操作，每一个都在挑战你的极限。<br><br>你能坚持到现在还没彻底放弃这个世界，说明你心底还有一丝希望。<strong>保持这份清醒——世界需要一个永远不愿将就的你。</strong>',
+ g:'💬 社交奇葩组', tg:['翻白眼专业户','人间清醒','吐槽欲MAX','高标准','失望累积者'],
+ match:['FML 🌊','SALT 🧂']
+},
+TBH:{
+ c:'TBH', n:'直球选手',
+ img:'⚾💬🫳',
+ slg:'说话不拐弯，经常把天聊死，但从不骗人',
+ qt:'我这人不太会说话。如果冒犯了你——那你说得对。但我下次还这样。喜欢就处，不喜欢拉倒。',
+ desc:'你的沟通方式：简单粗暴。不绕弯子，不察言观色，不说漂亮话。有人说你情商低，<strong>但你知道那叫真诚。</strong><br><br>你可能是朋友圈里唯一永远说真话的人。真正懂你的人<strong>无比珍惜。</strong>别改，这个世界需要更多不装的人。',
+ g:'💬 社交奇葩组', tg:['直肠子','话不过脑','真诚到伤人','天聊死者','反向情商'],
+ match:['SIMP 🐶','SALT 🧂']
+},
+MEH:{
+ c:'MEH', n:'冷漠怪',
+ img:'😑🫠🗿',
+ slg:'「无所谓」「都行」「哦」「随便」，四大金刚护体',
+ qt:'我的热情已经绝经了。别来烦我。让我安静地在角落发霉，谢谢。',
+ desc:'你已经到达了一种佛系高阶境界——不是看开了，是彻底不在乎了。吃什么？随便。去哪玩？都行。<br><br>冷漠外表下也许藏着一颗<strong>太过敏感所以选择关闭的心。</strong>如果哪天你突然对某件事燃起兴趣——那一定是真的很重要的事。<strong>去找找那件事吧，它在等你。</strong>',
+ g:'💬 社交奇葩组', tg:['极致佛系','无欲无求','情绪归零','等待觉醒','存在感模糊'],
+ match:['JOMO 🌿','VOID 🕳️']
+},
+COPE:{
+ c:'COPE', n:'精神胜利家',
+ img:'🏆🙈🧘',
+ slg:'只要我闭眼假装没发生，它就真的没发生了',
+ qt:'只要我闭上眼睛假装没发生，它就真的没发生了。这不是自欺欺人，这是高级生存策略。（确信）',
+ desc:'你是心理防御机制的大师级用户。遇到问题？不存在的问题不需要解决。焦虑？是我想多了。<br><br>你的精神胜利法让你在无数次打击中活了下来。<strong>但偶尔也直面一下现实吧——逃避可耻但有用，面对才是成长的开始。你比自己想象的要勇敢得多。</strong>',
+ g:'💔 情绪崩溃组', tg:['精神胜利','逃避大师','自我安慰','阿Q传人','乐观过分'],
+ match:['BROK 😭','IMOK 🎭']
+},
+JOMO:{
+ c:'JOMO', n:'享受错过',
+ img:'🌿🫖🐈',
+ slg:'不刷圈不追热点不参加聚会，独处即天堂',
+ qt:'你们继续卷吧。我在家撸猫看老剧煮茶发呆真的很快乐。不信？哦，不信就算了，反正我很快乐。',
+ desc:'JOMO（Joy of Missing Out）是你的出厂设置。当全世界都在FOMO时，你在家撸猫、看老剧、窗边发呆。<br><br>你不是不合群，你是<strong>主动选择了更有质量的生活方式。</strong>你发现了一个秘密：99%的热点和聚会都不值得参与。<strong>真正的快乐不在人群里，而在你自己的小世界。继续保持吧。</strong>',
+ g:'🛸 孤僻组', tg:['主动断联','数字detox','独处即天堂','反FOMO','内在富足'],
+ match:['VOID 🕳️','MEH 😑']
+},
+};
+
+// ══════════════════════════════════════════════════════
+// 全局状态
+// ══════════════════════════════════════════════════════
+let cur = 0;
+let sc = {E:0, S:0, W:0, A:0, R:0, C:0};
+
+// 浮动背景文字
+(function(){
+    const words = ['淡淡地疯了','吗喽','内耗','发疯文学','确诊为','电子丧尸','全职儿女','下次一定'];
+    const ft = document.createElement('div');
+    ft.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;';
+    words.forEach(w => {
+        const s = document.createElement('span');
+        const r = (Math.random()*40-20).toFixed(1);
+        s.textContent = w;
+        s.style.cssText = `position:absolute;font-size:12px;font-weight:900;color:rgba(0,0,0,.04);white-space:nowrap;left:${Math.random()*100}%;animation:drift ${(Math.random()*15+20).toFixed(0)}s linear ${(Math.random()*20).toFixed(0)}s infinite;--r:${r}deg;`;
+        ft.appendChild(s);
+    });
+    document.body.prepend(ft);
+    const st = document.createElement('style');
+    st.textContent = '@keyframes drift{from{transform:translateY(110vh) rotate(var(--r))}to{transform:translateY(-10vh) rotate(var(--r))}}';
+    document.head.appendChild(st);
+})();
+
+function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function start() {
+    cur = 0;
+    sc = {E:0, S:0, W:0, A:0, R:0, C:0};
+    show('pTest');
+    renderQ();
+}
+
+const LBL = ['A','B','C'];
+const LCLS = ['lA','lB','lC'];
+
+function renderQ() {
+    const q = QS[cur];
+    document.getElementById('pf').style.width = (cur / QS.length * 100) + '%';
+    document.getElementById('pl').textContent = cur + ' / ' + QS.length;
+    const card = document.getElementById('qc');
+    card.innerHTML =
+        '<div class="qnum">Q' + (cur+1) + ' / ' + QS.length + '</div>' +
+        '<div class="qtxt">' + q.q + '</div>' +
+        '<div class="opts">' +
+        q.o.map((o, i) =>
+            '<button class="obtn" onclick="pick(' + i + ')">' +
+            '<span class="oletter ' + LCLS[i] + '">' + LBL[i] + '</span>' + o.t +
+            '</button>'
+        ).join('') +
+        '</div>';
+    card.style.animation = 'none';
+    void card.offsetHeight;
+    card.style.animation = 'fadeUp .35s ease';
+}
+
+function pick(i) {
+    sc[QS[cur].d] += QS[cur].o[i].s;
+    cur++;
+    if (cur >= QS.length) {
+        showCalc();
+    } else {
+        renderQ();
+    }
+}
+
+function showCalc() {
+    document.getElementById('pf').style.width = '100%';
+    document.getElementById('pl').textContent = QS.length + ' / ' + QS.length;
+    const ovl = document.getElementById('ovl');
+    ovl.classList.add('on');
+    const msgs = [
+        '🧠 正在分析你的精神状态...',
+        '🔬 正在检测你的发疯频率...',
+        '📊 正在匹配你的病友群体...',
+        '✨ 正在生成专属诊断报告...'
+    ];
+    let mi = 0;
+    const el = document.getElementById('olMsg');
+    const iv = setInterval(function() {
+        if (mi < msgs.length - 1) { mi++; el.textContent = msgs[mi]; }
+    }, 650);
+    setTimeout(function() {
+        clearInterval(iv);
+        ovl.classList.remove('on');
+        showRes();
+    }, 2800);
+}
+
+function showRes() {
+    show('pResult');
+    const prof = {
+        BROK:{E:1,S:0,W:0,A:0,R:-1,C:1}, ALIEN:{E:-1,S:-1,W:0,A:0,R:0,C:-1},
+        CHOS:{E:1,S:0,W:0,A:-1,R:-1,C:0}, BIPR:{E:-1,S:0,W:1,A:0,R:0,C:0},
+        VOID:{E:-1,S:-1,W:0,A:0,R:0,C:-1}, FICT:{E:-1,S:-1,W:0,A:0,R:-1,C:0},
+        RICH:{E:0,S:1,W:0,A:0,R:1,C:1}, SIMS:{E:0,S:0,W:1,A:1,R:1,C:0},
+        IMOK:{E:-1,S:0,W:0,A:0,R:0,C:-1}, CAFF:{E:0,S:0,W:1,A:-1,R:0,C:0},
+        SALT:{E:0,S:0,W:0,A:0,R:0,C:-1}, RICE:{E:1,S:0,W:0,A:-1,R:0,C:1},
+        LYIN:{E:0,S:-1,W:-1,A:-1,R:-1,C:0}, ZOMB:{E:-1,S:0,W:1,A:-1,R:0,C:0},
+        SHOT:{E:1,S:1,W:-1,A:-1,R:-1,C:1}, KPI:{E:-1,S:0,W:1,A:1,R:1,C:0},
+        SUS:{E:-1,S:0,W:0,A:0,R:0,C:1}, SIMP:{E:1,S:0,W:0,A:0,R:-1,C:1},
+        FML:{E:1,S:0,W:0,A:-1,R:-1,C:0}, SMH:{E:0,S:0,W:0,A:0,R:0,C:-1},
+        TBH:{E:0,S:1,W:0,A:1,R:1,C:0}, MEH:{E:-1,S:-1,W:-1,A:-1,R:0,C:-1},
+        COPE:{E:-1,S:0,W:0,A:-1,R:-1,C:-1}, JOMO:{E:-1,S:-1,W:-1,A:-1,R:0,C:-1},
+    };
+    let best = 'CHOS', bestScore = -999;
+    for (const [type, p] of Object.entries(prof)) {
+        let score = 0;
+        ['E','S','W','A','R','C'].forEach(function(d) {
+            const act = (sc[d] >= 0) ? 1 : (sc[d] <= -3 ? -1 : sc[d]/3);
+            const exp = p[d];
+            if ((exp > 0 && act > 0) || (exp < 0 && act < 0) || (exp === 0 && Math.abs(act) < 0.5))
+                score += (6 - Math.abs(act - (exp||0)));
+            else
+                score += Math.max(0, 3 - Math.abs(act - (exp||0)));
+        });
+        score += Math.random() * 1.5;
+        if (score > bestScore) { bestScore = score; best = type; }
+    }
+    const p = DB[best] || DB['CHOS'];
+    function pct(v) {
+        const n = Math.max(-9, Math.min(9, v));
+        return Math.round(((n+9)/18)*84+8);
+    }
+    const dims = [
+        {l:'😭 情绪外泄', r:'🤐 内敛隐忍', v:sc.E},
+        {l:'🗣️ 社交活跃', r:'🙈 社恐回避', v:sc.S},
+        {l:'💼 工作投入', r:'🚪 抽离摆烂', v:sc.W},
+        {l:'🔥 积极主动', r:'🛋️ 被动躺平', v:sc.A},
+        {l:'🏗️ 务实落地', r:'🌈 幻想逃避', v:sc.R},
+        {l:'🤝 依赖他人', r:'🏔️ 独立自主', v:sc.C},
+    ];
+    const rp = document.getElementById('rp');
+    rp.innerHTML =
+        '<div class="rc-code">' + p.c + '</div>' +
+        '<span class="rc-img">' + p.img + '</span>' +
+        '<div class="rc-name">' + p.n + '型人格</div>' +
+        '<div class="rc-slogan">「' + p.slg + '」</div>' +
+        '<div class="quote-box">' +
+            '<div class="quote-label">🎙 ' + p.n + ' 经典发疯语录</div>' +
+            '<div class="quote-txt">' + p.qt + '</div>' +
+        '</div>' +
+        '<div class="rdesc">' + p.desc + '</div>' +
+        '<div class="dims">' +
+        dims.map(function(d) {
+            return '<div class="dim-row">' +
+                '<div class="dim-hdr"><span class="dim-l">' + d.l + '</span><span class="dim-r">' + d.r + '</span></div>' +
+                '<div class="dim-bar"><div class="dim-mid"></div><div class="dim-fill" style="width:' + pct(d.v) + '%"></div></div>' +
+            '</div>';
+        }).join('') +
+        '</div>' +
+        '<div class="tags">' + p.tg.map(function(t){ return '<span class="tag">#' + t + '</span>'; }).join('') + '</div>' +
+        '<div class="group-box"><div class="group-lbl">📂 归属阵营</div><div class="group-nm">' + p.g + '</div></div>' +
+        '<div class="match-box">' +
+            '<div class="match-ttl">💜 你的灵魂病友</div>' +
+            '<div class="match-tags">' + p.match.map(function(m){ return '<span class="mtag">' + m + '</span>'; }).join('') + '</div>' +
+        '</div>' +
+        '<div class="btn-row">' +
+            '<button class="btn-go" onclick="shareResult(\'' + p.c + '\',\'' + p.n + '\',\'' + p.img.charAt(0) + '\')">📤 分享发病报告</button>' +
+            '<button class="btn-alt" onclick="start()">🔄 再测一次</button>' +
+        '</div>';
+    rp.style.animation = 'none';
+    void rp.offsetHeight;
+    rp.style.animation = 'rPop .7s cubic-bezier(.22,1,.36,1)';
+}
+
+function shareResult(c, n, e) {
+    const t = '🩺 我的NBTI闹病态人格诊断出来了！\n\n' + e + ' 我是【' + c + ' — ' + n + '】\nMBTI测性格，NBTI测病情 😈\n\n快来测测你是哪种疯法！';
+    if (navigator.share) {
+        navigator.share({title: '我是' + c + '—' + n, text: t, url: location.href}).catch(function(){});
+    } else {
+        navigator.clipboard.writeText(t).then(function(){
+            alert('📋 已复制！快去发给病友们！');
+        }).catch(function(){
+            alert(t);
+        });
+    }
+}
+
+document.getElementById('startBtn').addEventListener('click', start);
+</script>
+</body>
+</html>
